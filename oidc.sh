@@ -5,7 +5,7 @@ scp -i my-key-pair.pem Docker/K3s_Img/private.key ec2-user@<your-ec2-ip>:~
 scp -i my-key-pair.pem Docker/K3s_Img/public.pub ec2-user@<your-ec2-ip>:~
 
 # Get into the instance 
-ssh -i my-key-pair.pem ec2-user@<your-ec2-ip>
+ssh -i <your-key-pair> ec2-user@<your-ec2-ip>
 
 # Install dependencies
 sudo yum install git make python -y
@@ -32,16 +32,16 @@ kubectl apply -f oidc-nginx-config.yaml
 kubectl apply -f oidc-nginx-deployment.yaml
 kubectl apply -f oidc-nginx-service.yaml
 
+# IDP Audience: sts.amazonaws.com
+
+# Add this line in the AWS Role's json
+# "oidc.sankhari.shop:sub": "system:serviceaccount:default:secrets-reader-sa"
+
 # Create webhook for AWS EKS Pod Identity
 git clone https://github.com/aws/amazon-eks-pod-identity-webhook.git
 
 kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.21.1/cert-manager.yaml
 make cluster-up IMAGE=amazon/amazon-eks-pod-identity-webhook:latest
-
-# IDP Audience: sts.amazonaws.com
-
-# Add this line in the AWS Role's json
-# "oidc.sankhari.shop:sub": "system:serviceaccount:default:secrets-reader-sa"
 
 # Install Helm
 curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4
@@ -54,6 +54,7 @@ export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 helm repo add aws-secrets-manager https://aws.github.io/secrets-store-csi-driver-provider-aws
 helm install -n kube-system secrets-provider-aws aws-secrets-manager/secrets-store-csi-driver-provider-aws
 
+kubectl apply -f service-account.yaml
 kubectl apply -f secretproviderclass.yaml
 
 # Finally See it working
