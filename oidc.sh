@@ -37,12 +37,6 @@ kubectl apply -f oidc-nginx-service.yaml
 # Add this line in the AWS Role's json
 # "oidc.sankhari.shop:sub": "system:serviceaccount:default:secrets-reader-sa"
 
-# Create webhook for AWS EKS Pod Identity
-git clone https://github.com/aws/amazon-eks-pod-identity-webhook.git
-
-kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.21.1/cert-manager.yaml
-make cluster-up IMAGE=amazon/amazon-eks-pod-identity-webhook:latest
-
 # Install Helm
 curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4
 chmod 700 get_helm.sh
